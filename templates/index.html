@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Diabetes Prediction System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(120deg, #89f7fe, #66a6ff);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: white;
+    width: 450px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+select, input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.green { background: #d4edda; color: #155724; }
+.red { background: #f8d7da; color: #721c24; }
+</style>
+
+<script>
+function togglePregnancy() {
+    const gender = document.getElementById("gender").value;
+    const pregInput = document.getElementById("pregnancies");
+
+    if (gender === "Female") {
+        pregInput.style.display = "block";
+        pregInput.required = true;
+        pregInput.value = "";
+    } else {
+        pregInput.style.display = "none";
+        pregInput.required = false;
+        pregInput.value = 0;   // 👈 Male → pregnancies = 0
+    }
+}
+
+window.onload = togglePregnancy;
+</script>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>🩺 Diabetes Prediction</h2>
+
+    <form action="/predict" method="post">
+
+        <!-- Gender (FIXED) -->
+        <select id="gender" name="gender" onchange="togglePregnancy()" required>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+
+        <!-- Pregnancies (ONLY ONE INPUT) -->
+        <input type="number" id="pregnancies" name="pregnancies"
+               placeholder="Number of Pregnancies">
+
+        <input type="number" name="glucose" placeholder="Glucose Level" required>
+        <input type="number" name="blood_pressure" placeholder="Blood Pressure" required>
+        <input type="number" name="skin_thickness" placeholder="Skin Thickness" required>
+        <input type="number" name="insulin" placeholder="Insulin" required>
+        <input type="number" step="0.1" name="bmi" placeholder="BMI" required>
+        <input type="number" step="0.01" name="dpf" placeholder="Diabetes Pedigree Function" required>
+        <input type="number" name="age" placeholder="Age" required>
+
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction_text %}
+        <div class="result {{ 'red' if prediction_text=='Diabetic' else 'green' }}">
+            Result: {{ prediction_text }}
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
